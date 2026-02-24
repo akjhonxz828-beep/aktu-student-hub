@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AKTU Student Hub Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body{font-family:Arial;margin:0;background:#f4f6f9}
+    header{background:#0a58ca;color:white;padding:15px;text-align:center}
+    .section{background:white;margin:15px;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+    button{background:#0a58ca;color:white;padding:8px 15px;border:none;border-radius:5px;cursor:pointer}
+    input,select{padding:8px;margin:5px 0;width:100%}
+  </style>
+</head>
+<body>
+
+<header>
+<h2>AKTU Student Hub Pro</h2>
+</header>
+
+<div class="section">
+<h3>🔐 Admin Login</h3>
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginStatus"></p>
+</div>
+
+<div class="section">
+<h3>📚 Upload Notes PDF</h3>
+<input type="file" id="file">
+<button onclick="uploadPDF()">Upload</button>
+<p id="uploadStatus"></p>
+</div>
+
+<div class="section">
+<h3>📊 SGPA Calculator</h3>
+<input type="number" id="g1" placeholder="Subject 1 Grade Point">
+<input type="number" id="g2" placeholder="Subject 2 Grade Point">
+<input type="number" id="g3" placeholder="Subject 3 Grade Point">
+<button onclick="calcSGPA()">Calculate</button>
+<p id="sgpaResult"></p>
+</div>
+
+<div class="section">
+<h3>🎂 Age Calculator</h3>
+<input type="date" id="dob">
+<button onclick="calculateAge()">Calculate</button>
+<p id="ageResult"></p>
+</div>
+
+<div class="section">
+<h3>🔗 AKTU ERP</h3>
+<a href="https://erp.aktu.ac.in" target="_blank">
+<button>Open ERP</button>
+</a>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getStorage, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyADEMQDkEBiKtm5Vr-GXOljcRDFSeFlVyI",
+  authDomain: "aktu--student--hub.firebaseapp.com",
+  projectId: "aktu--student--hub",
+  storageBucket: "aktu--student--hub.firebasestorage.app",
+  messagingSenderId: "636625491403",
+  appId: "1:636625491403:web:68f8ee92df780593e3124e",
+  measurementId: "G-6FQ8CY8ZSY"
+};
+
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+const auth = getAuth(app);
+const storage = getStorage(app);
+
+window.login = function(){
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  signInWithEmailAndPassword(auth, email, password)
+    .then(()=>document.getElementById("loginStatus").innerText="Login Successful")
+    .catch(()=>document.getElementById("loginStatus").innerText="Login Failed");
+}
+
+window.uploadPDF = function(){
+  const file = document.getElementById("file").files[0];
+  const storageRef = ref(storage, 'notes/' + file.name);
+  uploadBytes(storageRef, file).then(()=>{
+    document.getElementById("uploadStatus").innerText="Upload Successful";
+  });
+}
+
+window.calcSGPA = function(){
+  const g1 = parseFloat(document.getElementById("g1").value);
+  const g2 = parseFloat(document.getElementById("g2").value);
+  const g3 = parseFloat(document.getElementById("g3").value);
+  const sgpa = (g1+g2+g3)/3;
+  document.getElementById("sgpaResult").innerText="Your SGPA: "+sgpa.toFixed(2);
+}
+
+window.calculateAge = function(){
+  const dob = new Date(document.getElementById("dob").value);
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const m = today.getMonth() - dob.getMonth();
+  if(m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+  document.getElementById("ageResult").innerText="Your Age: "+age;
+}
+</script>
+
+</body>
+</html>
